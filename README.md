@@ -87,6 +87,8 @@ Cloud-only tools, IDE-only assistants, raw inference servers, and generic framew
 
 PRs are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md). New entries must update `data/agents.json`; do not hand-edit this README.
 
+Using an AI coding agent? Start with [AGENTS.md](AGENTS.md) before making changes.
+
 Run:
 
 ```bash

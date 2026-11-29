@@ -67,18 +67,20 @@ export function validateBenchmarkResults(dataset, results) {
     const byConfig = new Map();
     for (const result of qualifying) {
       const key = configKey(result);
-      if (!byConfig.has(key)) byConfig.set(key, new Set());
-      byConfig.get(key).add(result.task.id);
+      if (!byConfig.has(key)) byConfig.set(key, { tasks: new Set(), model: result.model });
+      byConfig.get(key).tasks.add(result.task.id);
     }
-    const passedGate = [...byConfig.values()].some((tasks) =>
+    const passing = [...byConfig.values()].filter(({ tasks }) =>
       tasks.has("t0") && tasks.has("t2") && (tasks.has("t1") || tasks.has("t3"))
     );
-    if (!passedGate) errors.push(agent.id + ": verified requires matching unassisted T0, T2 and T1/T3 passing runs from one <=14B configuration");
-    if (agent.smallestVerifiedModel?.id && !qualifying.some((r) => r.model.id === agent.smallestVerifiedModel.id)) {
-      errors.push(agent.id + ": smallestVerifiedModel.id not found in qualifying results");
-    }
-    if (agent.smallestVerifiedModel?.name && !qualifying.some((r) => r.model.id === agent.smallestVerifiedModel.name)) {
-      errors.push(agent.id + ": smallestVerifiedModel.name must match a qualifying model ID");
+    if (!passing.length) errors.push(agent.id + ": verified requires matching unassisted T0, T2 and T1/T3 passing runs from one <=14B configuration");
+    const claim = agent.smallestVerifiedModel;
+    if (passing.length && !passing.some(({ model }) =>
+      model.id === claim?.name && model.totalParametersB === claim?.totalParametersB &&
+      (claim.id == null || model.id === claim.id) &&
+      (claim.quantization == null || model.quantization === claim.quantization)
+    )) {
+      errors.push(agent.id + ": smallestVerifiedModel must match a complete qualifying model configuration");
     }
   }
   return errors;

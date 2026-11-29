@@ -49,3 +49,63 @@ test("rejects incomplete metadata", () => {
   const x = inputs(); x.results["benchmarks/results/t0.json"].hardware.cpu = "";
   assert.match(validateBenchmarkResults(x.dataset, x.results).join(" "), /hardware metadata/);
 });
+
+const addRun = (x, run, stem) => {
+  const ref = "benchmarks/results/" + stem + ".json";
+  x.a.benchmarkResults.push(ref);
+  x.results[ref] = run;
+};
+const smallRun = (task) => {
+  const r = result(task);
+  r.model = { ...r.model, id: "model-4b", totalParametersB: 4 };
+  return r;
+};
+const incompleteClaim = /smallestVerifiedModel must match a complete qualifying model configuration/;
+
+test("rejects claiming a smaller model with only one passing task", () => {
+  const x = inputs();
+  x.a.smallestVerifiedModel = { name: "model-4b", totalParametersB: 4 };
+  addRun(x, smallRun("t0"), "smaller-t0");
+  assert.match(validateBenchmarkResults(x.dataset, x.results).join(" "), incompleteClaim);
+});
+test("rejects a claimed model with tasks split across runtime providers", () => {
+  const x = inputs();
+  x.a.smallestVerifiedModel = { name: "model-4b", totalParametersB: 4 };
+  for (const task of ["t0", "t2", "t1"]) {
+    const r = smallRun(task);
+    if (task === "t1") r.runtime.backend = "llama.cpp";
+    addRun(x, r, "split-provider-" + task);
+  }
+  assert.match(validateBenchmarkResults(x.dataset, x.results).join(" "), incompleteClaim);
+});
+test("rejects a claimed model with tasks split across harness version or context", () => {
+  const x = inputs();
+  x.a.smallestVerifiedModel = { name: "model-4b", totalParametersB: 4 };
+  for (const task of ["t0", "t2", "t1"]) {
+    const r = smallRun(task);
+    if (task === "t2") r.agent.version = "v2";
+    if (task === "t1") r.runtime.contextTokens = 4096;
+    addRun(x, r, "split-config-" + task);
+  }
+  assert.match(validateBenchmarkResults(x.dataset, x.results).join(" "), incompleteClaim);
+});
+test("rejects a catalog parameter count not supported by the completed group", () => {
+  const x = inputs(); x.a.smallestVerifiedModel.totalParametersB = 4;
+  assert.match(validateBenchmarkResults(x.dataset, x.results).join(" "), incompleteClaim);
+});
+test("rejects a catalog quantization not supported by the completed group", () => {
+  const x = inputs(); x.a.smallestVerifiedModel.quantization = "Q8_0";
+  assert.match(validateBenchmarkResults(x.dataset, x.results).join(" "), incompleteClaim);
+});
+test("rejects separate valid models as mismatched display name and ID", () => {
+  const x = inputs();
+  x.a.smallestVerifiedModel.id = "model-4b";
+  for (const task of ["t0", "t2", "t3"]) addRun(x, smallRun(task), "smaller-" + task);
+  assert.match(validateBenchmarkResults(x.dataset, x.results).join(" "), incompleteClaim);
+});
+test("accepts the smaller model when one configuration completes T0/T2/T3", () => {
+  const x = inputs();
+  x.a.smallestVerifiedModel = { name: "model-4b", id: "model-4b", totalParametersB: 4, quantization: "Q4_K_M" };
+  for (const task of ["t0", "t2", "t3"]) addRun(x, smallRun(task), "smaller-" + task);
+  assert.deepEqual(validateBenchmarkResults(x.dataset, x.results), []);
+});

@@ -471,6 +471,36 @@
           "note": "Official self-hosted model guide configures Ollama, vLLM and LM Studio through a local OpenAI-compatible API."
         }
       ]
+    },
+    {
+      "id": "orbi",
+      "name": "Orbi",
+      "repository": "https://github.com/orbi-build/orbi",
+      "summary": "Self-hostable layer that runs coding agents unattended: claims a labeled GitHub issue, implements it in an isolated worktree, requires a fresh-context review session to pass before merge, then tags and releases. Runs on the Pi harness with any OpenAI-compatible model API, including a local server.",
+      "implementation": "Python",
+      "license": "AGPL-3.0",
+      "status": "active",
+      "localSupport": "local-capable",
+      "backends": [
+        "OpenAI-compatible"
+      ],
+      "offline": "conditional",
+      "smallModelStatus": "unverified",
+      "smallestVerifiedModel": null,
+      "benchmarkResults": [],
+      "lastReviewed": "2026-12-06",
+      "evidence": [
+        {
+          "type": "documentation",
+          "url": "https://github.com/orbi-build/orbi/blob/256f7115c5067622db2a7b35655b8d37753750e7/docs/providers.mdx",
+          "note": "Documents OpenAI-compatible endpoint support and a committed Local Qwen template (Qwen3.8-27B, dummy key) that requires a local OpenAI-compatible server."
+        },
+        {
+          "type": "documentation",
+          "url": "https://github.com/orbi-build/orbi/blob/256f7115c5067622db2a7b35655b8d37753750e7/README.md",
+          "note": "Terminal CLI (orbi) that self-hosts and operates on your own repositories under AGPL-3.0; unattended issue-to-release loop on the Pi harness."
+        }
+      ]
     }
   ]
 }

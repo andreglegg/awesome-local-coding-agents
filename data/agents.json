@@ -476,7 +476,7 @@
       "id": "orbi",
       "name": "Orbi",
       "repository": "https://github.com/orbi-build/orbi",
-      "summary": "Self-hostable layer that runs coding agents unattended: claims a labeled GitHub issue, implements it in an isolated worktree, requires a fresh-context review session to pass before merge, then tags and releases. Runs on the Pi harness with any OpenAI-compatible model API, including a local server.",
+      "summary": "Self-hostable layer that runs coding agents unattended: claims a labeled GitHub issue, implements it in an isolated worktree, requires a fresh-context review session to pass before merge, and can tag and publish a release when requested. Runs on the Pi harness with any OpenAI-compatible model API, including a local server.",
       "implementation": "Python",
       "license": "AGPL-3.0",
       "status": "active",

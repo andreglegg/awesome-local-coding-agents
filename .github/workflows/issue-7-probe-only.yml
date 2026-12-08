@@ -1,0 +1,36 @@
+name: Issue 7 model-free grader check
+
+on:
+  push:
+    branches:
+      - codex/issue-7-probe-only-20261208
+    paths:
+      - .github/workflows/issue-7-probe-only.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: issue-7-probe-only-20261208
+  cancel-in-progress: false
+
+jobs:
+  model-free:
+    if: github.repository_id == '1404900038' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Check out exact triggering commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Build only the model-free probe
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(id -u)" != 0
+          docker build --pull --network=none --platform linux/amd64 --file scripts/issue7-probe.Dockerfile --tag issue7-benign-probe .
+      - name: Check known-good and unchanged T0 fixtures offline
+        run: |
+          image="$(docker image inspect --format '{{.Id}}' issue7-benign-probe)"
+          node scripts/issue7-benign-docker-proof.mjs "$PWD" "$image"

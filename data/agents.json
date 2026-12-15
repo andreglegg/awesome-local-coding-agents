@@ -429,7 +429,7 @@
         },
         {
           "type": "documentation",
-          "url": "https://github.com/charmbracelet/crush/blob/main/docs/config/README.md",
+          "url": "https://github.com/charmbracelet/crush/blob/fadce71d10f08a4d722c672d94cca2958f2a0e44/docs/providers/03-local.md",
           "note": "Official configuration guide provides commands to register an Ollama provider and local models."
         },
         {
